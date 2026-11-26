@@ -177,7 +177,9 @@ for (const item of targets) {
       target: name.replace(pkg.name, "bun") as any,
       outfile: `dist/${name}/bin/opencode`,
       execArgv: [`--user-agent=opencode/${Script.version}`, "--use-system-ca", "--"],
-      windows: {},
+      // Windows exe metadata is not allowed while cross-compiling (Bun docs),
+      // so only set it when building a windows target natively on Windows.
+      windows: item.os === "win32" && process.platform === "win32" ? { description: "Atlas OpenCode" } : {},
     },
     files: {
       [treeSitterWorkerPath]: treeSitterWorker,

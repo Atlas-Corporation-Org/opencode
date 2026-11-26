@@ -79,7 +79,9 @@ for (const item of targets) {
       target: target.replace(binary, "bun") as Bun.Build.CompileTarget,
       outfile: `./dist/${name}/bin/${binary}`,
       execArgv: [`--user-agent=${binary}/${Script.version}`, "--use-system-ca", "--"],
-      windows: {},
+      // Windows exe metadata is not allowed while cross-compiling (Bun docs),
+      // so only set it when building a windows target natively on Windows.
+      windows: item.os === "win32" && process.platform === "win32" ? { description: "Atlas OpenCode" } : {},
     },
     define: {
       OPENCODE_VERSION: `'${Script.version}'`,
