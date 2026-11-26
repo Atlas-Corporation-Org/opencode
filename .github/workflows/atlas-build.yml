@@ -21,15 +21,17 @@ jobs:
 
       - name: Version
         id: version
-        run: echo "version=$(git describe --tags --abbrev=0 | sed 's/^v//')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p "require('./packages/opencode/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: |
           ./packages/opencode/script/build.ts --single
           ./packages/cli/script/build.ts --single
         env:
+          # Version from package.json (= the upstream release tag). Do NOT set
+          # OPENCODE_RELEASE: it makes build.ts package archives and try to
+          # `gh release upload`, which needs upstream's release token.
           OPENCODE_VERSION: ${{ steps.version.outputs.version }}
-          OPENCODE_RELEASE: stable
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -50,7 +52,7 @@ jobs:
       - name: Version
         id: version
         shell: bash
-        run: echo "version=$(git describe --tags --abbrev=0 | sed 's/^v//')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p "require('./packages/opencode/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Build
         shell: bash
@@ -59,7 +61,6 @@ jobs:
           ./packages/cli/script/build.ts --single
         env:
           OPENCODE_VERSION: ${{ steps.version.outputs.version }}
-          OPENCODE_RELEASE: stable
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
